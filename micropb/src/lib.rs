@@ -210,20 +210,6 @@ impl Tag {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-/// Field presence discipline
-pub enum Presence {
-    /// Implicit presence. Fields don't have flag to track presence, and default values are treated
-    /// as not present.
-    ///
-    /// Used for Proto3 fields.
-    Implicit,
-    /// Explicit presence. Fields have flags to track presense.
-    ///
-    /// Use for optional fields.
-    Explicit,
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

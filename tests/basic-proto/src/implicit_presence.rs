@@ -53,11 +53,12 @@ fn implicit_presence() {
     };
     let orig = non_opt.clone();
 
-    // Decoding 0s shouldn't overwrite any field
+    // Values present on the wire overwrite existing values, including defaults.
     let mut decoder = PbDecoder::new(ZEROED_REPR);
     let len = decoder.as_reader().len();
     non_opt.decode(&mut decoder, len).unwrap();
-    assert_eq!(non_opt, orig);
+    assert_ne!(non_opt, orig);
+    assert_eq!(non_opt, proto::NonOptional::default());
 }
 
 #[test]

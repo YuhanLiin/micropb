@@ -140,7 +140,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -151,7 +151,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#package;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_package();
                         }
@@ -163,7 +163,7 @@ pub mod google_ {
                             let mut_ref = &mut val;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             if let (Err(_), false) = (
                                 self.r#dependency.pb_push(val),
@@ -309,7 +309,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#syntax;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_syntax();
                         }
@@ -620,7 +620,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -754,7 +754,7 @@ pub mod google_ {
                             let mut_ref = &mut val;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             if let (Err(_), false) = (
                                 self.r#reserved_name.pb_push(val),
@@ -1536,7 +1536,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#full_name;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_full_name();
                             }
@@ -1547,7 +1547,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#type;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_type();
                             }
@@ -2382,7 +2382,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -2430,7 +2430,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#type_name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_type_name();
                         }
@@ -2441,7 +2441,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#extendee;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_extendee();
                         }
@@ -2452,7 +2452,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#default_value;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_default_value();
                         }
@@ -2474,7 +2474,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#json_name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_json_name();
                         }
@@ -3023,7 +3023,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -3159,7 +3159,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -3213,7 +3213,7 @@ pub mod google_ {
                             let mut_ref = &mut val;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             if let (Err(_), false) = (
                                 self.r#reserved_name.pb_push(val),
@@ -3585,7 +3585,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -3748,7 +3748,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -3942,7 +3942,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#name;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_name();
                         }
@@ -3953,7 +3953,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#input_type;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_input_type();
                         }
@@ -3964,7 +3964,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#output_type;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_output_type();
                         }
@@ -4485,7 +4485,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#java_package;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_java_package();
                         }
@@ -4496,7 +4496,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#java_outer_classname;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_java_outer_classname();
                         }
@@ -4553,7 +4553,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#go_package;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_go_package();
                         }
@@ -4619,7 +4619,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#objc_class_prefix;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_objc_class_prefix();
                         }
@@ -4630,7 +4630,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#csharp_namespace;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_csharp_namespace();
                         }
@@ -4641,7 +4641,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#swift_prefix;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_swift_prefix();
                         }
@@ -4652,7 +4652,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#php_class_prefix;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_php_class_prefix();
                         }
@@ -4663,7 +4663,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#php_namespace;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_php_namespace();
                         }
@@ -4674,7 +4674,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#php_metadata_namespace;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_php_metadata_namespace();
                         }
@@ -4685,7 +4685,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#ruby_package;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_ruby_package();
                         }
@@ -6849,7 +6849,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#value;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_value();
                             }
@@ -7206,7 +7206,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#deprecation_warning;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_deprecation_warning();
                             }
@@ -8955,7 +8955,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#identifier_value;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_identifier_value();
                         }
@@ -8999,7 +8999,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#string_value;
                             {
                                 decoder
-                                    .decode_bytes(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_bytes(mut_ref)?;
                             };
                             self._has.set_string_value();
                         }
@@ -9010,7 +9010,7 @@ pub mod google_ {
                             let mut_ref = &mut self.r#aggregate_value;
                             {
                                 decoder
-                                    .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                    .decode_string(mut_ref)?;
                             };
                             self._has.set_aggregate_value();
                         }
@@ -9071,7 +9071,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#name_part;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_name_part();
                             }
@@ -10702,7 +10702,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#leading_comments;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_leading_comments();
                             }
@@ -10713,7 +10713,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#trailing_comments;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_trailing_comments();
                             }
@@ -10725,7 +10725,7 @@ pub mod google_ {
                                 let mut_ref = &mut val;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 if let (Err(_), false) = (
                                     self.r#leading_detached_comments.pb_push(val),
@@ -10945,7 +10945,7 @@ pub mod google_ {
                                 let mut_ref = &mut self.r#source_file;
                                 {
                                     decoder
-                                        .decode_string(mut_ref, ::micropb::Presence::Explicit)?;
+                                        .decode_string(mut_ref)?;
                                 };
                                 self._has.set_source_file();
                             }

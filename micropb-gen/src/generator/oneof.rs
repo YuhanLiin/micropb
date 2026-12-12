@@ -111,7 +111,7 @@ impl<'proto> OneofField<'proto> {
 
         let decode_stmts = self
             .tspec
-            .generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+            .generate_decode_mut(ctx, decoder, &mut_ref)?;
         let value = ctx.wrapped_value(
             quote! { #oneof_type::#variant_name(::core::default::Default::default()) },
             oneof_boxed,
@@ -155,7 +155,7 @@ impl<'proto> OneofField<'proto> {
 
         let decode_stmts = self
             .tspec
-            .generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+            .generate_decode_mut(ctx, decoder, &mut_ref)?;
         let tok = quote! {
             #fnum => {
                 #wire_type_check
