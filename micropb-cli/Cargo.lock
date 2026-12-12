@@ -215,14 +215,14 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "micropb"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "num-traits",
 ]
 
 [[package]]
 name = "micropb-cli"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "clap",
  "micropb-gen",
@@ -230,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "micropb-gen"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "convert_case",
  "micropb",
