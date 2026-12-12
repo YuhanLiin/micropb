@@ -109,9 +109,7 @@ impl<'proto> OneofField<'proto> {
             }
         });
 
-        let decode_stmts = self
-            .tspec
-            .generate_decode_mut(ctx, decoder, &mut_ref)?;
+        let decode_stmts = self.tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
         let value = ctx.wrapped_value(
             quote! { #oneof_type::#variant_name(::core::default::Default::default()) },
             oneof_boxed,
@@ -153,9 +151,7 @@ impl<'proto> OneofField<'proto> {
             }
         });
 
-        let decode_stmts = self
-            .tspec
-            .generate_decode_mut(ctx, decoder, &mut_ref)?;
+        let decode_stmts = self.tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
         let tok = quote! {
             #fnum => {
                 #wire_type_check
@@ -476,7 +472,9 @@ impl<'proto> Oneof<'proto> {
                 let oneof_type = quote! { #msg_mod_name::#type_name };
                 let branches = fields
                     .iter()
-                    .map(|f| f.generate_decode_branch(name, &oneof_type, self.boxed, ctx, tag, decoder))
+                    .map(|f| {
+                        f.generate_decode_branch(name, &oneof_type, self.boxed, ctx, tag, decoder)
+                    })
                     .try_into_tokens()?;
                 quote! { #branches }
             }
