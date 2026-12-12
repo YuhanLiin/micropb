@@ -529,6 +529,20 @@ fn decode_wrong_wire_type_len() {
     );
 }
 
+#[test]
+fn decode_oneof_wrong_wire_type() {
+    let mut nested = proto::nested_::Nested::default();
+
+    // Field 3 is a message (LEN), but this tag uses VARINT.
+    let mut decoder = PbDecoder::new([0x18, 0x00].as_slice());
+    let len = decoder.as_reader().len();
+    assert_eq!(
+        nested.decode(&mut decoder, len),
+        Err(DecodeError::WrongWireType)
+    );
+    assert!(nested.inner.is_none());
+}
+
 macro_rules! encode_tests {
     ($mod:ident) => {
         #[test]

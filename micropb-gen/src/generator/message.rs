@@ -594,7 +594,7 @@ impl<'proto> Message<'proto> {
             let variant_branches = fields
                 .iter()
                 .map(|f| {
-                    f.generate_decode_branch_in_enum_msg(&decoder, ctx)
+                    f.generate_decode_branch_in_enum_msg(&tag, &decoder, ctx)
                         .map_err(|e| field_error(&ctx.pkg, self.name, f.name, &e))
                 })
                 .try_into_tokens()?;
