@@ -92,6 +92,7 @@ impl<'proto> OneofField<'proto> {
         oneof_type: &TokenStream,
         oneof_boxed: bool,
         ctx: &Context<'proto>,
+        tag: &Ident,
         decoder: &Ident,
     ) -> Result<TokenStream, String> {
         let fnum = self.num;
@@ -99,10 +100,16 @@ impl<'proto> OneofField<'proto> {
         let variant_name = &self.rust_name;
         let extra_deref_of = oneof_boxed.then(|| quote! { * });
         let extra_deref_var = self.boxed.then(|| quote! { * });
+        let wire_type_check = ctx.params.wire_type_check.then(|| {
+            let wire_type = self.tspec.wire_type();
+            quote! {
+                if #tag.wire_type() != #wire_type {
+                    return Err(::micropb::DecodeError::WrongWireType);
+                }
+            }
+        });
 
-        let decode_stmts = self
-            .tspec
-            .generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+        let decode_stmts = self.tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
         let value = ctx.wrapped_value(
             quote! { #oneof_type::#variant_name(::core::default::Default::default()) },
             oneof_boxed,
@@ -110,6 +117,7 @@ impl<'proto> OneofField<'proto> {
         );
         let tok = quote! {
             #fnum => {
+                #wire_type_check
                 let #mut_ref = loop {
                     if let ::core::option::Option::Some(variant) = &mut self.#oneof_name {
                         if let #oneof_type::#variant_name(variant) = &mut #extra_deref_of *variant {
@@ -126,6 +134,7 @@ impl<'proto> OneofField<'proto> {
 
     pub(crate) fn generate_decode_branch_in_enum_msg(
         &self,
+        tag: &Ident,
         decoder: &Ident,
         ctx: &Context<'proto>,
     ) -> Result<TokenStream, String> {
@@ -133,12 +142,19 @@ impl<'proto> OneofField<'proto> {
         let mut_ref = Ident::new("mut_ref", Span::call_site());
         let variant_name = &self.rust_name;
         let extra_deref_var = self.boxed.then(|| quote! { * });
+        let wire_type_check = ctx.params.wire_type_check.then(|| {
+            let wire_type = self.tspec.wire_type();
+            quote! {
+                if #tag.wire_type() != #wire_type {
+                    return Err(::micropb::DecodeError::WrongWireType);
+                }
+            }
+        });
 
-        let decode_stmts = self
-            .tspec
-            .generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+        let decode_stmts = self.tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
         let tok = quote! {
             #fnum => {
+                #wire_type_check
                 let #mut_ref = loop {
                     if let Self::#variant_name(variant) = self {
                         break &mut #extra_deref_var *variant;
@@ -456,7 +472,9 @@ impl<'proto> Oneof<'proto> {
                 let oneof_type = quote! { #msg_mod_name::#type_name };
                 let branches = fields
                     .iter()
-                    .map(|f| f.generate_decode_branch(name, &oneof_type, self.boxed, ctx, decoder))
+                    .map(|f| {
+                        f.generate_decode_branch(name, &oneof_type, self.boxed, ctx, tag, decoder)
+                    })
                     .try_into_tokens()?;
                 quote! { #branches }
             }

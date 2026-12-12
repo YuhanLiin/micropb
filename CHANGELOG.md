@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Check wire types when decoding oneof variants if `wire_type_check` is enabled
+- Decode default-valued implicit-presence fields from the wire, including zero and empty strings or bytes, so later occurrences replace earlier values
+
+### Changed
+
+- **BREAKING:** Remove `Presence` and the presence arguments to `PbDecoder::decode_string` and `PbDecoder::decode_bytes`; presence does not affect decoding
+
 ## 0.7.0
 
 ### Added

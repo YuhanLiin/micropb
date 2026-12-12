@@ -434,17 +434,9 @@ impl<'proto> TypeSpec<'proto> {
     pub(crate) fn generate_decode_mut(
         &self,
         ctx: &Context<'proto>,
-        implicit_presence: bool,
         decoder: &Ident,
         mut_ref: &Ident,
     ) -> Result<TokenStream, String> {
-        let presence = if implicit_presence {
-            "Implicit"
-        } else {
-            "Explicit"
-        };
-        let presence_ident = Ident::new(presence, Span::call_site());
-
         let tok = match self {
             TypeSpec::Message(..) => quote! { #decoder.decode_submessage_delimited(#mut_ref)?; },
             TypeSpec::Enum(_)
@@ -455,28 +447,16 @@ impl<'proto> TypeSpec<'proto> {
                 let val_expr = self
                     .generate_decode_val_for_packable(ctx, decoder)
                     .expect("ints should be packable");
-                let setter = if implicit_presence {
-                    let val_ref = Ident::new("val_ref", Span::call_site());
-                    let presence_check = self.generate_implicit_presence_check(&val_ref);
-                    quote! {
-                        let #val_ref = &val;
-                        #presence_check {
-                            *#mut_ref = val as _;
-                        }
-                    }
-                } else {
-                    quote! { *#mut_ref = val as _; }
-                };
                 quote! {
                     let val = #val_expr?;
-                    #setter
+                    *#mut_ref = val as _;
                 }
             }
             TypeSpec::String { .. } => {
-                quote! { #decoder.decode_string(#mut_ref, ::micropb::Presence::#presence_ident)?; }
+                quote! { #decoder.decode_string(#mut_ref)?; }
             }
             TypeSpec::Bytes { .. } => {
-                quote! { #decoder.decode_bytes(#mut_ref, ::micropb::Presence::#presence_ident)?; }
+                quote! { #decoder.decode_bytes(#mut_ref)?; }
             }
         };
         Ok(tok)

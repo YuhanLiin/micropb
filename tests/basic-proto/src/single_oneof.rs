@@ -51,6 +51,19 @@ fn decode_single_oneof() {
 }
 
 #[test]
+fn decode_single_oneof_wrong_wire_type() {
+    let mut oneof = proto::SingleOneof::default();
+    // Field 3 is a message (LEN), but this tag uses VARINT.
+    let mut decoder = PbDecoder::new([0x18, 0x00].as_slice());
+    let len = decoder.as_reader().len();
+    assert_eq!(
+        oneof.decode(&mut decoder, len),
+        Err(micropb::DecodeError::WrongWireType)
+    );
+    assert_eq!(oneof, proto::SingleOneof::None);
+}
+
+#[test]
 fn variants() {
     let oneof = proto::SingleOneof::default();
     match oneof {

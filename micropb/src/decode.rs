@@ -10,7 +10,7 @@ use crate::{
         maybe_uninit_slice_assume_init_ref, maybe_uninit_write_slice,
         maybe_ununit_array_assume_init,
     },
-    MessageDecode, Presence, Tag, WIRE_TYPE_I32, WIRE_TYPE_I64, WIRE_TYPE_LEN, WIRE_TYPE_VARINT,
+    MessageDecode, Tag, WIRE_TYPE_I32, WIRE_TYPE_I64, WIRE_TYPE_LEN, WIRE_TYPE_VARINT,
 };
 
 #[non_exhaustive]
@@ -470,8 +470,7 @@ impl<R: PbRead> PbDecoder<R> {
     /// Decode a `string` into a [`PbString`] container.
     ///
     /// The string container's existing contents will be replaced by the string decoded from the
-    /// wire. However, if `presence` is implicit and the new string is empty, the existing string
-    /// will remain unchanged.
+    /// wire.
     ///
     /// # Errors
     ///
@@ -481,14 +480,8 @@ impl<R: PbRead> PbDecoder<R> {
     pub fn decode_string<S: PbString>(
         &mut self,
         string: &mut S,
-        presence: Presence,
     ) -> Result<(), DecodeError<R::Error>> {
         let len = self.decode_varint32()? as usize;
-        // With implicit presence, ignore empty strings
-        if len == 0 && presence == Presence::Implicit {
-            return Ok(());
-        }
-
         string.pb_clear();
         string.pb_reserve(len);
         let spare_cap = string.pb_spare_cap();
@@ -516,24 +509,14 @@ impl<R: PbRead> PbDecoder<R> {
     /// Decode a `bytes` into a [`PbVec<u8>`](crate::PbVec<u8>) container.
     ///
     /// The byte container's existing contents will be replaced by the bytes decoded from the
-    /// wire. However, if `presence` is implicit and the new bytes is empty, the existing container
-    /// will remain unchanged.
+    /// wire.
     ///
     /// # Errors
     ///
     /// If the length of the bytes on the wire exceeds the fixed capacity of the byte container,
     /// return [`DecodeError::Capacity`].
-    pub fn decode_bytes<S: PbBytes>(
-        &mut self,
-        bytes: &mut S,
-        presence: Presence,
-    ) -> Result<(), DecodeError<R::Error>> {
+    pub fn decode_bytes<S: PbBytes>(&mut self, bytes: &mut S) -> Result<(), DecodeError<R::Error>> {
         let len = self.decode_varint32()? as usize;
-        // With implicit presence, ignore empty strings
-        if len == 0 && presence == Presence::Implicit {
-            return Ok(());
-        }
-
         bytes.pb_clear();
         bytes.pb_reserve(len);
         let spare_cap = bytes.pb_spare_cap();
@@ -1143,54 +1126,36 @@ mod tests {
     fn string<S: PbString + AsRef<str> + Default>(fixed_cap: bool, fixed_len: bool) {
         let mut string = S::default();
         if fixed_len {
-            assert_decode_vec!(
-                Ok("\0\0\0\0"),
-                [0],
-                decode_string(string, Presence::Explicit)
-            );
+            assert_decode_vec!(Ok("\0\0\0\0"), [0], decode_string(string));
         } else {
-            assert_decode_vec!(Ok(""), [0], decode_string(string, Presence::Explicit));
+            assert_decode_vec!(Ok(""), [0], decode_string(string));
         }
         if fixed_len {
-            assert_decode_vec!(
-                Ok("a\0\0\0"),
-                [1, b'a'],
-                decode_string(string, Presence::Implicit)
-            );
+            assert_decode_vec!(Ok("a\0\0\0"), [1, b'a'], decode_string(string));
         } else {
-            assert_decode_vec!(
-                Ok("a"),
-                [1, b'a'],
-                decode_string(string, Presence::Implicit)
-            );
+            assert_decode_vec!(Ok("a"), [1, b'a'], decode_string(string));
         }
         assert_decode_vec!(
             Ok("abcd"),
             [4, b'a', b'b', b'c', b'd'],
-            decode_string(string, Presence::Explicit)
+            decode_string(string)
         );
-        assert_decode_vec!(
-            Ok("Зд"),
-            [4, 208, 151, 208, 180],
-            decode_string(string, Presence::Implicit)
-        );
-        if !fixed_len {
-            assert_decode_vec!(Ok("Зд"), [0], decode_string(string, Presence::Implicit));
+        assert_decode_vec!(Ok("Зд"), [4, 208, 151, 208, 180], decode_string(string));
+        if fixed_len {
+            assert_decode_vec!(Ok("\0\0\0\0"), [0], decode_string(string));
+        } else {
+            assert_decode_vec!(Ok(""), [0], decode_string(string));
         }
 
         string.pb_clear();
-        assert_decode_vec!(
-            Err(DecodeError::UnexpectedEof),
-            [],
-            decode_string(string, Presence::Explicit)
-        );
+        assert_decode_vec!(Err(DecodeError::UnexpectedEof), [], decode_string(string));
         if fixed_len {
             assert_eq!(string.as_ref(), "\0\0\0\0");
         }
         assert_decode_vec!(
             Err(DecodeError::UnexpectedEof),
             [4, b'b', b'c', b'd'],
-            decode_string(string, Presence::Explicit)
+            decode_string(string)
         );
         if fixed_len {
             assert_eq!(string.as_ref(), "\0\0\0\0");
@@ -1199,7 +1164,7 @@ mod tests {
             assert_decode_vec!(
                 Err(DecodeError::Capacity),
                 [5, b'a', b'b', b'c', b'd', b'e'],
-                decode_string(string, Presence::Explicit)
+                decode_string(string)
             );
         }
         if fixed_len {
@@ -1208,7 +1173,7 @@ mod tests {
         assert_decode_vec!(
             Err(DecodeError::Utf8),
             [4, 0x80, 0x80, 0x80, 0x80],
-            decode_string(string, Presence::Explicit)
+            decode_string(string)
         );
         if fixed_len {
             assert_eq!(string.as_ref(), "\0\0\0\0");
@@ -1224,43 +1189,35 @@ mod tests {
     fn bytes<S: PbBytes + AsRef<[u8]> + Default>(fixed_cap: bool, fixed_len: bool) {
         let mut bytes = S::default();
         if fixed_len {
-            assert_decode_vec!(Ok(&[0, 0, 0]), [0], decode_bytes(bytes, Presence::Explicit));
-            assert_decode_vec!(
-                Ok(b"a\0\0"),
-                [1, b'a'],
-                decode_bytes(bytes, Presence::Implicit)
-            );
+            assert_decode_vec!(Ok(&[0, 0, 0]), [0], decode_bytes(bytes));
+            assert_decode_vec!(Ok(b"a\0\0"), [1, b'a'], decode_bytes(bytes));
         } else {
-            assert_decode_vec!(Ok(&[]), [0], decode_bytes(bytes, Presence::Explicit));
-            assert_decode_vec!(Ok(b"a"), [1, b'a'], decode_bytes(bytes, Presence::Implicit));
+            assert_decode_vec!(Ok(&[]), [0], decode_bytes(bytes));
+            assert_decode_vec!(Ok(b"a"), [1, b'a'], decode_bytes(bytes));
         }
         assert_decode_vec!(
             Ok(&[0x10, 0x20, 0x30]),
             [3, 0x10, 0x20, 0x30],
-            decode_bytes(bytes, Presence::Explicit)
+            decode_bytes(bytes)
         );
-        assert_decode_vec!(
-            Ok(&[0x10, 0x20, 0x30]),
-            [0],
-            decode_bytes(bytes, Presence::Implicit)
-        );
+        // Fix-size array doesn't zero its contents when decoding, so decoding 0-sized bytes won't
+        // do anything.
+        if !fixed_len {
+            assert_decode_vec!(Ok(&[]), [0], decode_bytes(bytes));
+        }
 
-        assert_decode_vec!(
-            Err(DecodeError::UnexpectedEof),
-            [],
-            decode_bytes(bytes, Presence::Explicit)
-        );
+        assert_decode_vec!(Err(DecodeError::UnexpectedEof), [], decode_bytes(bytes));
         if fixed_cap {
             assert_decode_vec!(
                 Err(DecodeError::Capacity),
                 [4, 0x10, 0x20, 0x30, 0x40],
-                decode_bytes(bytes, Presence::Explicit)
+                decode_bytes(bytes)
             );
         }
         assert_decode_vec!(
             Err(DecodeError::UnexpectedEof),
             [3, 0x20, 0x30],
-            decode_bytes(bytes, Presence::Explicit)
+            decode_bytes(bytes)
         );
     }
 
@@ -1358,7 +1315,7 @@ mod tests {
                 $arr,
                 decode_map_elem(
                     |v, rd| rd.decode_varint32().map(|u| *v = u),
-                    |v, rd| rd.decode_string::<ArrayString<5>>(v, Presence::Explicit)
+                    |v, rd| rd.decode_string::<ArrayString<5>>(v)
                 )
             );
         };
@@ -1416,8 +1373,8 @@ mod tests {
             ))),
             [8, 0x0A, 2, b'a', b'c', 0x12, 2, b'b', b'd'],
             decode_map_elem(
-                |v, rd| rd.decode_string::<ArrayString<5>>(v, Presence::Explicit),
-                |v, rd| rd.decode_string::<ArrayString<5>>(v, Presence::Explicit)
+                |v, rd| rd.decode_string::<ArrayString<5>>(v),
+                |v, rd| rd.decode_string::<ArrayString<5>>(v)
             )
         );
     }
@@ -1457,17 +1414,17 @@ mod tests {
         fn check_string(mut string: impl PbString + Clone, data: Vec<u8>) {
             let mut string_cl = string.clone();
             let mut decoder = PbDecoder::new(data.as_slice());
-            let _ = decoder.decode_string(&mut string, Presence::Implicit);
+            let _ = decoder.decode_string(&mut string);
             let mut decoder = PbDecoder::new(Multichunk(data.as_slice()));
-            let _ = decoder.decode_string(&mut string_cl, Presence::Explicit);
+            let _ = decoder.decode_string(&mut string_cl);
         }
 
         fn check_bytes(mut bytes: impl PbBytes + Clone, data: Vec<u8>) {
             let mut bytes_cl = bytes.clone();
             let mut decoder = PbDecoder::new(data.as_slice());
-            let _ = decoder.decode_bytes(&mut bytes, Presence::Implicit);
+            let _ = decoder.decode_bytes(&mut bytes);
             let mut decoder = PbDecoder::new(Multichunk(data.as_slice()));
-            let _ = decoder.decode_bytes(&mut bytes_cl, Presence::Explicit);
+            let _ = decoder.decode_bytes(&mut bytes_cl);
         }
 
         proptest! {

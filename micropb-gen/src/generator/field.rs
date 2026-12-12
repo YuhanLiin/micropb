@@ -598,8 +598,8 @@ impl<'proto> Field<'proto> {
 
         let decode_code = match &self.ftype {
             FieldType::Map { key, val, .. } => {
-                let key_decode_expr = key.generate_decode_mut(ctx, false, decoder, &mut_ref)?;
-                let val_decode_expr = val.generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+                let key_decode_expr = key.generate_decode_mut(ctx, decoder, &mut_ref)?;
+                let val_decode_expr = val.generate_decode_mut(ctx, decoder, &mut_ref)?;
                 let key_type = key.generate_rust_type(ctx)?;
                 let val_type = val.generate_rust_type(ctx)?;
                 quote! {
@@ -616,7 +616,7 @@ impl<'proto> Field<'proto> {
             }
 
             FieldType::Single(tspec) => {
-                let decode_stmts = tspec.generate_decode_mut(ctx, true, decoder, &mut_ref)?;
+                let decode_stmts = tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
                 quote! {
                     let #mut_ref = &mut #extra_deref self.#fname;
                     { #decode_stmts };
@@ -624,7 +624,7 @@ impl<'proto> Field<'proto> {
             }
 
             FieldType::Optional(tspec, OptionalRepr::None) => {
-                let decode_stmts = tspec.generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+                let decode_stmts = tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
                 quote! {
                     let #mut_ref = &mut #extra_deref self.#fname;
                     { #decode_stmts };
@@ -632,7 +632,7 @@ impl<'proto> Field<'proto> {
             }
 
             FieldType::Optional(tspec, OptionalRepr::Hazzer) => {
-                let decode_expr = tspec.generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+                let decode_expr = tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
                 let setter = format_ident!("set_{}", self.rust_name);
                 quote! {
                     let #mut_ref = &mut #extra_deref self.#fname;
@@ -642,7 +642,7 @@ impl<'proto> Field<'proto> {
             }
 
             FieldType::Optional(tspec, OptionalRepr::Option) => {
-                let decode_stmts = tspec.generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+                let decode_stmts = tspec.generate_decode_mut(ctx, decoder, &mut_ref)?;
                 quote! {
                     let #mut_ref = &mut #extra_deref *self.#fname.get_or_insert_with(::core::default::Default::default);
                     { #decode_stmts };
@@ -686,7 +686,7 @@ impl<'proto> Field<'proto> {
                     } else {
                         None
                     };
-                    let decode_expr = typ.generate_decode_mut(ctx, false, decoder, &mut_ref)?;
+                    let decode_expr = typ.generate_decode_mut(ctx, decoder, &mut_ref)?;
                     let rust_type = typ.generate_rust_type(ctx)?;
                     quote! {
                         #wire_type_check
