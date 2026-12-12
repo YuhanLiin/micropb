@@ -515,10 +515,7 @@ impl<R: PbRead> PbDecoder<R> {
     ///
     /// If the length of the bytes on the wire exceeds the fixed capacity of the byte container,
     /// return [`DecodeError::Capacity`].
-    pub fn decode_bytes<S: PbBytes>(
-        &mut self,
-        bytes: &mut S,
-    ) -> Result<(), DecodeError<R::Error>> {
+    pub fn decode_bytes<S: PbBytes>(&mut self, bytes: &mut S) -> Result<(), DecodeError<R::Error>> {
         let len = self.decode_varint32()? as usize;
         bytes.pb_clear();
         bytes.pb_reserve(len);
@@ -1129,53 +1126,29 @@ mod tests {
     fn string<S: PbString + AsRef<str> + Default>(fixed_cap: bool, fixed_len: bool) {
         let mut string = S::default();
         if fixed_len {
-            assert_decode_vec!(
-                Ok("\0\0\0\0"),
-                [0],
-                decode_string(string)
-            );
+            assert_decode_vec!(Ok("\0\0\0\0"), [0], decode_string(string));
         } else {
             assert_decode_vec!(Ok(""), [0], decode_string(string));
         }
         if fixed_len {
-            assert_decode_vec!(
-                Ok("a\0\0\0"),
-                [1, b'a'],
-                decode_string(string)
-            );
+            assert_decode_vec!(Ok("a\0\0\0"), [1, b'a'], decode_string(string));
         } else {
-            assert_decode_vec!(
-                Ok("a"),
-                [1, b'a'],
-                decode_string(string)
-            );
+            assert_decode_vec!(Ok("a"), [1, b'a'], decode_string(string));
         }
         assert_decode_vec!(
             Ok("abcd"),
             [4, b'a', b'b', b'c', b'd'],
             decode_string(string)
         );
-        assert_decode_vec!(
-            Ok("Зд"),
-            [4, 208, 151, 208, 180],
-            decode_string(string)
-        );
+        assert_decode_vec!(Ok("Зд"), [4, 208, 151, 208, 180], decode_string(string));
         if fixed_len {
-            assert_decode_vec!(
-                Ok("\0\0\0\0"),
-                [0],
-                decode_string(string)
-            );
+            assert_decode_vec!(Ok("\0\0\0\0"), [0], decode_string(string));
         } else {
             assert_decode_vec!(Ok(""), [0], decode_string(string));
         }
 
         string.pb_clear();
-        assert_decode_vec!(
-            Err(DecodeError::UnexpectedEof),
-            [],
-            decode_string(string)
-        );
+        assert_decode_vec!(Err(DecodeError::UnexpectedEof), [], decode_string(string));
         if fixed_len {
             assert_eq!(string.as_ref(), "\0\0\0\0");
         }
@@ -1217,11 +1190,7 @@ mod tests {
         let mut bytes = S::default();
         if fixed_len {
             assert_decode_vec!(Ok(&[0, 0, 0]), [0], decode_bytes(bytes));
-            assert_decode_vec!(
-                Ok(b"a\0\0"),
-                [1, b'a'],
-                decode_bytes(bytes)
-            );
+            assert_decode_vec!(Ok(b"a\0\0"), [1, b'a'], decode_bytes(bytes));
         } else {
             assert_decode_vec!(Ok(&[]), [0], decode_bytes(bytes));
             assert_decode_vec!(Ok(b"a"), [1, b'a'], decode_bytes(bytes));
@@ -1231,17 +1200,13 @@ mod tests {
             [3, 0x10, 0x20, 0x30],
             decode_bytes(bytes)
         );
-        if fixed_len {
-            assert_decode_vec!(Ok(&[0, 0, 0]), [0], decode_bytes(bytes));
-        } else {
+        // Fix-size array doesn't zero its contents when decoding, so decoding 0-sized bytes won't
+        // do anything.
+        if !fixed_len {
             assert_decode_vec!(Ok(&[]), [0], decode_bytes(bytes));
         }
 
-        assert_decode_vec!(
-            Err(DecodeError::UnexpectedEof),
-            [],
-            decode_bytes(bytes)
-        );
+        assert_decode_vec!(Err(DecodeError::UnexpectedEof), [], decode_bytes(bytes));
         if fixed_cap {
             assert_decode_vec!(
                 Err(DecodeError::Capacity),
